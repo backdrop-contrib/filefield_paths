@@ -65,8 +65,23 @@ function filefield_paths_filefield_paths_process_file($type, $entity, array $fie
           }
         }
 
+        // Do not move files around that are already referenced somewhere else.
+        $file_entity = entity_create('file', $file);
+        $file_usage_list = file_usage_list($file_entity);
+        foreach ($file_usage_list['file'] as $entity_type => $stats) {
+          if ($entity_type != $entity->entityType()) {
+            // Some other entity type references this already.
+            continue(2);
+          }
+          unset($stats[$entity->id()]);
+          if (!empty($stats)) {
+            // Different entity of same type references it.
+            continue(2);
+          }
+        }
+
         $token_data = array(
-          'file' => entity_create('file', $file),
+          'file' => $file_entity,
           $type  => $entity,
         );
 
