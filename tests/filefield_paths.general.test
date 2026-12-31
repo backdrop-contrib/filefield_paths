@@ -110,11 +110,11 @@ class FileFieldPathsGeneralTestCase extends FileFieldPathsTestCase {
     // Create a node with three (3) test files.
     $text_files = $this->backdropGetTestFiles('text');
     $this->backdropGet("node/add/{$this->content_type}");
-    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_0]" => backdrop_realpath($text_files[0]->uri)), t('Upload'));
-    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_1]" => backdrop_realpath($text_files[1]->uri)), t('Upload'));
+    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_0][]" => backdrop_realpath($text_files[0]->uri)), t('Upload'));
+    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_1][]" => backdrop_realpath($text_files[1]->uri)), t('Upload'));
     $edit = array(
       'title' => $this->randomName(),
-      "files[{$field_name}_{$langcode}_2]" => backdrop_realpath($text_files[1]->uri),
+      "files[{$field_name}_{$langcode}_2][]" => backdrop_realpath($text_files[1]->uri),
     );
     $this->backdropPost(NULL, $edit, t('Save'));
 
@@ -334,10 +334,10 @@ class FileFieldPathsGeneralTestCase extends FileFieldPathsTestCase {
     // Create a node with two test files with the same filename.
     $text_files = $this->backdropGetTestFiles('text');
     $this->backdropGet("node/add/{$this->content_type}");
-    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_0]" => backdrop_realpath($text_files[0]->uri)), t('Upload'));
+    $this->backdropPost(NULL, array("files[{$field_name}_{$langcode}_0][]" => backdrop_realpath($text_files[0]->uri)), t('Upload'));
     $edit = array(
       'title' => 'ffp_uri_collision',
-      "files[{$field_name}_{$langcode}_1]" => backdrop_realpath($text_files[0]->uri),
+      "files[{$field_name}_{$langcode}_1][]" => backdrop_realpath($text_files[0]->uri),
     );
     $this->backdropPost(NULL, $edit, t('Save'));
 
