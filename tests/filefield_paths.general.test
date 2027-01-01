@@ -228,6 +228,51 @@ class FileFieldPathsGeneralTestCase extends FileFieldPathsTestCase {
   }
 
   /**
+   * Test referencing a previously uploaded and already referenced file.
+   */
+  public function testReferencedFile() {
+    // Create a File field with 'node/[node:nid]' as the File path.
+    $field_name = backdrop_strtolower($this->randomName());
+    $instance_settings['filefield_paths']['file_path']['value'] = 'node/[node:nid]';
+    $this->createFileField($field_name, $this->content_type, array(), $instance_settings);
+
+    // Create a node with a test file.
+    $test_file = current($this->backdropGetTestFiles('text'));
+    $nid = $this->uploadNodeFile($test_file, $field_name, $this->content_type);
+
+    // Get file usage for uploaded file.
+    $node = node_load($nid, NULL, TRUE);
+    $items = field_get_items('node', $node, $field_name);
+    $file = file_load($items[0]['fid']);
+    $usage = file_usage_list($file);
+
+    $this->assert(count($usage['file']['node']) == 1, 'File usage count is correct.');
+
+    // Add a new node with with the same file, simulating for example adding a
+    // node via browser back button.
+    $this->backdropGet('node/add/' . $this->content_type);
+    $edit = array(
+      'title' => $this->randomName(),
+    );
+    $orig_uri = $file->uri;
+    $orig_fid = $file->fid;
+
+    $edit["{$field_name}[und][0][fid]"] = $orig_fid;
+    $this->backdropPost(NULL, $edit, t('Save'));
+
+    // Get nid of second node.
+    preg_match('/node\/([0-9]+)/', $this->getUrl(), $matches);
+    $nid2 = $matches[1];
+    $file = file_load($orig_fid);
+
+    $this->assertEqual($orig_uri, $file->uri, 'The file URI still points to original node, did not change.');
+    $usage = file_usage_list($file);
+    $this->assertTrue(count($usage['file']['node']) == 2, 'Two nodes reference this file.');
+    $this->assertTrue($usage['file']['node'][$nid] == '1', 'The first node references the file once.');
+    $this->assertTrue($usage['file']['node'][$nid2] == '1', 'The second node references the file once.');
+  }
+
+  /**
    * Test File (Field) Paths works with read-only stream wrappers.
    */
   public function testReadOnly() {
