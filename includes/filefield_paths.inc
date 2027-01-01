@@ -65,7 +65,8 @@ function filefield_paths_filefield_paths_process_file($type, $entity, array $fie
           }
         }
 
-        // Do not move files around that are already referenced somewhere else.
+        // Do not move files around that are already referenced somewhere else
+        // in a file field.
         $file_entity = entity_create('file', $file);
         $file_usage_list = file_usage_list($file_entity);
         foreach ($file_usage_list['file'] as $entity_type => $stats) {
